@@ -1,0 +1,390 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  #app {
+    font-family: 'DM Sans', sans-serif;
+    min-height: 600px;
+    background: #0d0d1a;
+    color: #f0ece4;
+    padding: 2rem 1.5rem 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+  #app::before {
+    content: '';
+    position: absolute;
+    top: -120px; left: 50%;
+    transform: translateX(-50%);
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(180,100,255,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header { text-align: center; margin-bottom: 2.5rem; position: relative; }
+
+  .badge-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px dashed rgba(192,132,252,0.3);
+    border-radius: 20px;
+    padding: 4px 14px;
+    margin-bottom: 10px;
+    cursor: text;
+    transition: border-color 0.2s;
+  }
+  .badge-wrap:hover { border-color: rgba(192,132,252,0.6); }
+  .badge-wrap:focus-within { border-color: #c084fc; background: rgba(192,132,252,0.06); }
+  .badge-edit-icon { font-size: 10px; color: rgba(192,132,252,0.45); pointer-events: none; flex-shrink: 0; }
+  #editable-badge {
+    font-size: 11px; font-weight: 500; letter-spacing: 3px; text-transform: uppercase;
+    color: #c084fc; outline: none; border: none; background: transparent;
+    min-width: 40px; max-width: 200px; text-align: center;
+  }
+
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.4rem; font-weight: 900; line-height: 1.1;
+    background: linear-gradient(135deg, #ffffff 0%, #c084fc 60%, #818cf8 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    margin-bottom: 10px;
+  }
+  .editable-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px dashed rgba(192,132,252,0.3);
+    border-radius: 10px;
+    padding: 5px 12px;
+    cursor: text;
+    transition: border-color 0.2s;
+  }
+  .editable-wrap:hover { border-color: rgba(192,132,252,0.6); }
+  .editable-wrap:focus-within { border-color: #c084fc; background: rgba(192,132,252,0.06); }
+  .edit-icon { font-size: 11px; color: rgba(192,132,252,0.45); pointer-events: none; flex-shrink: 0; }
+  #editable-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem; font-weight: 700;
+    background: linear-gradient(135deg, #ffffff 0%, #c084fc 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    outline: none; border: none;
+    min-width: 60px; max-width: 260px; text-align: center;
+  }
+  .panel {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px; padding: 1.5rem; margin-bottom: 1.25rem;
+  }
+  .panel-label {
+    font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+    color: rgba(240,236,228,0.4); font-weight: 500; margin-bottom: 1rem;
+  }
+  .topic-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .topic-num {
+    font-family: 'Playfair Display', serif; font-size: 15px; font-weight: 700;
+    color: rgba(192,132,252,0.5); min-width: 22px; text-align: right;
+  }
+  .topic-row input {
+    flex: 1; background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1); border-radius: 10px;
+    padding: 9px 13px; font-family: 'DM Sans', sans-serif; font-size: 13.5px;
+    color: #f0ece4; outline: none; transition: border-color 0.2s;
+    text-align: center;
+  }
+  .topic-row input::placeholder { color: rgba(240,236,228,0.22); }
+  .topic-row input:focus { border-color: rgba(192,132,252,0.5); background: rgba(192,132,252,0.05); }
+  .remove-btn {
+    width: 26px; height: 26px; background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08); border-radius: 50%;
+    color: rgba(240,236,228,0.3); font-size: 14px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; transition: all 0.2s; flex-shrink: 0;
+  }
+  .remove-btn:hover { background: rgba(255,80,80,0.15); color: #f87171; border-color: rgba(248,113,113,0.3); }
+  .add-btn {
+    background: none; border: 1px dashed rgba(192,132,252,0.3); border-radius: 10px;
+    color: rgba(192,132,252,0.6); font-family: 'DM Sans', sans-serif; font-size: 13px;
+    padding: 8px 16px; cursor: pointer; width: 100%; margin-top: 6px; transition: all 0.2s;
+  }
+  .add-btn:hover { background: rgba(192,132,252,0.07); color: #c084fc; }
+  .btn-row { display: flex; gap: 10px; margin-bottom: 1.25rem; }
+  .btn-reveal {
+    flex: 1; padding: 14px 20px; font-family: 'Playfair Display', serif;
+    font-size: 1.1rem; font-weight: 700; color: #0d0d1a;
+    background: linear-gradient(135deg, #c084fc, #818cf8);
+    border: none; border-radius: 14px; cursor: pointer; transition: all 0.2s; letter-spacing: 0.5px;
+  }
+  .btn-reveal:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(192,132,252,0.35); }
+  .btn-reveal:active { transform: translateY(0); }
+  .btn-reset {
+    padding: 14px 18px; font-family: 'DM Sans', sans-serif; font-size: 13px;
+    color: rgba(240,236,228,0.5); background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-reset:hover { background: rgba(255,255,255,0.08); color: #f0ece4; }
+  .stage { display: none; }
+  .stage.active { display: block; }
+  .warning { font-size: 12px; color: #f87171; text-align: center; padding: 0.5rem; }
+  .remaining-count {
+    text-align: center; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase;
+    color: rgba(192,132,252,0.45); margin-bottom: 1rem;
+  }
+  .topic-cards { display: flex; flex-direction: column; gap: 12px; margin-bottom: 1.25rem; }
+  .topic-card {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px; overflow: hidden; transition: all 0.3s;
+  }
+  .topic-card.revealed { border-color: rgba(192,132,252,0.3); }
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px; gap: 10px;
+  }
+  .card-num {
+    font-family: 'Playfair Display', serif; font-size: 13px; font-weight: 700;
+    color: rgba(192,132,252,0.45); min-width: 20px;
+  }
+  .card-label { flex: 1; font-size: 13.5px; font-weight: 400; text-align: center; }
+  .card-label.hidden-text {
+    color: rgba(240,236,228,0.2); letter-spacing: 3px; font-size: 11px; user-select: none; text-align: center;
+  }
+  .card-label.visible-text {
+    font-family: "Playfair Display", serif;
+    font-size: 1.35rem; font-weight: 700; line-height: 1.3;
+    background: linear-gradient(135deg, #ffffff 0%, #c084fc 60%, #818cf8 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .card-actions { display: flex; gap: 6px; align-items: center; }
+  .btn-hide-topic {
+    padding: 5px 13px; font-family: "DM Sans", sans-serif; font-size: 12px;
+    font-weight: 500; color: rgba(240,236,228,0.5); background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.12); border-radius: 8px;
+    cursor: pointer; transition: all 0.2s; white-space: nowrap;
+  }
+  .btn-hide-topic:hover { background: rgba(255,255,255,0.1); color: #f0ece4; }
+  .btn-reveal-topic {
+    padding: 5px 13px; font-family: 'DM Sans', sans-serif; font-size: 12px;
+    font-weight: 500; color: #c084fc; background: rgba(192,132,252,0.1);
+    border: 1px solid rgba(192,132,252,0.25); border-radius: 8px;
+    cursor: pointer; transition: all 0.2s; white-space: nowrap;
+  }
+  .btn-reveal-topic:hover { background: rgba(192,132,252,0.2); }
+  .btn-remove-topic {
+    padding: 5px 11px; font-family: 'DM Sans', sans-serif; font-size: 12px;
+    font-weight: 400; color: #f87171; background: rgba(248,113,113,0.08);
+    border: 1px solid rgba(248,113,113,0.2); border-radius: 8px;
+    cursor: pointer; transition: all 0.2s; white-space: nowrap;
+  }
+  .btn-remove-topic:hover { background: rgba(248,113,113,0.18); }
+  .glow-bar {
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #c084fc, #818cf8, transparent);
+    opacity: 0; transition: opacity 0.4s;
+  }
+  .topic-card.revealed .glow-bar { opacity: 1; }
+  .empty-state {
+    text-align: center; padding: 2rem 1rem;
+    color: rgba(240,236,228,0.3); font-size: 13px; line-height: 1.8;
+  }
+  .empty-icon { font-size: 2rem; margin-bottom: 0.5rem; opacity: 0.4; }
+  .back-link {
+    display: block; text-align: center; font-size: 12px;
+    color: rgba(240,236,228,0.3); cursor: pointer; margin-top: 1rem;
+    transition: color 0.2s; background: none; border: none;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .back-link:hover { color: rgba(240,236,228,0.6); }
+  .spotlight {
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    width: 3px; height: 60px;
+    background: linear-gradient(to bottom, rgba(192,132,252,0.8), transparent);
+    pointer-events: none;
+  }
+  @keyframes fadeOut {
+    0% { opacity: 1; transform: scaleY(1); max-height: 80px; }
+    100% { opacity: 0; transform: scaleY(0.5); max-height: 0; margin: 0; padding: 0; }
+  }
+  .removing { animation: fadeOut 0.35s ease forwards; }
+  @keyframes reveal {
+    0% { opacity: 0; transform: translateY(4px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  .reveal-anim { animation: reveal 0.4s cubic-bezier(0.34,1.2,0.64,1) both; }
+</style>
+
+<div id="app">
+  <div class="spotlight"></div>
+
+  <div class="header">
+    <div class="badge-wrap" onclick="document.getElementById('editable-badge').focus()">
+      <span class="badge-edit-icon">✎</span>
+      <span id="editable-badge" contenteditable="true" spellcheck="false">✦ Toastmasters</span>
+    </div>
+    <h1>Table Topics</h1>
+    <div class="editable-wrap" onclick="document.getElementById('editable-title').focus()">
+      <span class="edit-icon">✎</span>
+      <span id="editable-title" contenteditable="true" spellcheck="false">Master of Ceremonies Edition</span>
+    </div>
+  </div>
+
+  <div id="setup-stage" class="stage active">
+    <div class="panel">
+      <div class="panel-label">✦ Enter your topics</div>
+      <div id="topics-list"></div>
+      <button class="add-btn" onclick="addTopic()">+ Add another topic</button>
+    </div>
+    <div id="warn" class="warning" style="display:none">Please add at least 1 topic before starting.</div>
+    <div class="btn-row">
+      <button class="btn-reveal" onclick="goReveal()">✦ Start the Show</button>
+      <button class="btn-reset" onclick="clearAll()">Clear</button>
+    </div>
+  </div>
+
+  <div id="reveal-stage" class="stage">
+    <div class="remaining-count" id="remaining-count"></div>
+    <div class="topic-cards" id="topic-cards"></div>
+    <div id="empty-state" class="empty-state" style="display:none">
+      <div class="empty-icon">🎤</div>
+      All topics have been used.<br>Great session!
+    </div>
+    <button class="back-link" onclick="goSetup()">← Edit topics</button>
+  </div>
+</div>
+
+<script>
+  let topics = [];
+
+  const badgeEl = document.getElementById('editable-badge');
+  badgeEl.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') { e.preventDefault(); badgeEl.blur(); }
+  });
+  badgeEl.addEventListener('blur', function() {
+    if (!badgeEl.textContent.trim()) badgeEl.textContent = '✦ Toastmasters';
+  });
+
+  const editableEl = document.getElementById('editable-title');
+  editableEl.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') { e.preventDefault(); editableEl.blur(); }
+  });
+  editableEl.addEventListener('blur', function() {
+    if (!editableEl.textContent.trim()) editableEl.textContent = 'Master of Ceremonies Edition';
+  });
+
+  function addTopic(val) {
+    const list = document.getElementById('topics-list');
+    const idx = list.children.length + 1;
+    const row = document.createElement('div');
+    row.className = 'topic-row';
+    row.innerHTML = `
+      <span class="topic-num">${idx}</span>
+      <input type="text" placeholder="Enter table topic..." value="${val || ''}">
+      <button class="remove-btn" onclick="removeRow(this)">✕</button>
+    `;
+    list.appendChild(row);
+    if (!val) row.querySelector('input').focus();
+  }
+
+  function removeRow(btn) {
+    btn.closest('.topic-row').remove();
+    renumber();
+  }
+
+  function renumber() {
+    document.querySelectorAll('#topics-list .topic-num').forEach((el, i) => {
+      el.textContent = i + 1;
+    });
+  }
+
+  function clearAll() {
+    document.getElementById('topics-list').innerHTML = '';
+    addTopic(); addTopic(); addTopic();
+  }
+
+  function getTopics() {
+    return Array.from(document.querySelectorAll('#topics-list input'))
+      .map(i => i.value.trim()).filter(Boolean);
+  }
+
+  function goReveal() {
+    topics = getTopics();
+    const w = document.getElementById('warn');
+    if (topics.length === 0) { w.style.display = 'block'; return; }
+    w.style.display = 'none';
+    showStage('reveal-stage');
+    renderCards();
+  }
+
+  function goSetup() { showStage('setup-stage'); }
+
+  function showStage(id) {
+    document.querySelectorAll('.stage').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function renderCards() {
+    const container = document.getElementById('topic-cards');
+    container.innerHTML = '';
+    const empty = document.getElementById('empty-state');
+    if (topics.length === 0) {
+      empty.style.display = 'block';
+      container.style.display = 'none';
+      document.getElementById('remaining-count').textContent = '';
+      return;
+    }
+    empty.style.display = 'none';
+    container.style.display = 'flex';
+    document.getElementById('remaining-count').textContent = `${topics.length} topic${topics.length !== 1 ? 's' : ''} remaining`;
+    topics.forEach((topic, i) => {
+      const card = document.createElement('div');
+      card.className = 'topic-card';
+      card.id = `card-${i}`;
+      card.innerHTML = `
+        <div class="glow-bar"></div>
+        <div class="card-header">
+          <span class="card-num">${i + 1}</span>
+          <span class="card-label hidden-text" id="label-${i}">● ● ● ● ●</span>
+          <div class="card-actions">
+            <button class="btn-reveal-topic" onclick="revealTopic(${i})">Reveal</button>
+            <button class="btn-hide-topic" onclick="hideTopic(${i})" style="display:none" id="hide-${i}">Hide</button>
+            <button class="btn-remove-topic" onclick="removeTopic(${i})" style="display:none" id="rm-${i}">Delete</button>
+          </div>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  function revealTopic(i) {
+    const label = document.getElementById(`label-${i}`);
+    const card = document.getElementById(`card-${i}`);
+    const revBtn = card.querySelector('.btn-reveal-topic');
+    const hideBtn = document.getElementById(`hide-${i}`);
+    const rmBtn = document.getElementById(`rm-${i}`);
+    label.className = 'card-label visible-text reveal-anim';
+    label.textContent = topics[i];
+    card.classList.add('revealed');
+    revBtn.style.display = 'none';
+    hideBtn.style.display = 'inline-block';
+    rmBtn.style.display = 'inline-block';
+  }
+
+  function hideTopic(i) {
+    const label = document.getElementById(`label-${i}`);
+    const card = document.getElementById(`card-${i}`);
+    const revBtn = card.querySelector('.btn-reveal-topic');
+    const hideBtn = document.getElementById(`hide-${i}`);
+    const rmBtn = document.getElementById(`rm-${i}`);
+    label.className = 'card-label hidden-text';
+    label.textContent = '● ● ● ● ●';
+    card.classList.remove('revealed');
+    revBtn.style.display = 'inline-block';
+    hideBtn.style.display = 'none';
+    rmBtn.style.display = 'none';
+  }
+
+  function removeTopic(i) {
+    const card = document.getElementById(`card-${i}`);
+    card.classList.add('removing');
+    setTimeout(() => { topics.splice(i, 1); renderCards(); }, 340);
+  }
+
+  addTopic(); addTopic(); addTopic();
+</script>
